@@ -1,6 +1,6 @@
 # projectsveltos
 
-![Version: 1.18.4](https://img.shields.io/badge/Version-1.18.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.18.0](https://img.shields.io/badge/AppVersion-v1.18.0-informational?style=flat-square)
+![Version: 1.18.5](https://img.shields.io/badge/Version-1.18.5-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.18.0](https://img.shields.io/badge/AppVersion-v1.18.0-informational?style=flat-square)
 
 Projectsveltos helm chart for Kubernetes
 
@@ -240,6 +240,8 @@ Kubernetes: `>=1.25.0-0`
 | kubernetesClusterDomain | string | `"cluster.local"` |  |
 | registerMgmtCluster.serviceAccount.annotations | object | `{}` |  |
 | registerMgmtClusterJob.backoffLimit | int | `4` |  |
+| registerMgmtClusterJob.cleanup.enabled | bool | `true` | Run a pre-delete hook Job, with the register-mgmt-cluster image, that deletes the default Classifier and waits for classifier-manager to release it. Helm does not own that Classifier: once classifier-manager is uninstalled nothing removes its finalizer, and deleting the Classifier CRD never completes. |
+| registerMgmtClusterJob.cleanup.timeout | string | `"2m"` | How long the pre-delete hook waits for classifier-manager to release the default Classifier before removing its finalizer. Keep it below the Helm uninstall timeout. |
 | registerMgmtClusterJob.registerMgmtCluster.args[0] | string | `"--labels="` |  |
 | registerMgmtClusterJob.registerMgmtCluster.args[1] | string | `"--service-account-token=false"` |  |
 | registerMgmtClusterJob.registerMgmtCluster.extraArgs | object | `{}` |  |

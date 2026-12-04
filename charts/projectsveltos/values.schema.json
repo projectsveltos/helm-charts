@@ -1082,6 +1082,19 @@
         "backoffLimit": {
           "type": "integer"
         },
+        "cleanup": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Run a pre-delete hook Job, with the register-mgmt-cluster image, that deletes the default Classifier and waits for classifier-manager to release it. Helm does not own that Classifier: once classifier-manager is uninstalled nothing removes its finalizer, and deleting the Classifier CRD never completes.",
+              "type": "boolean"
+            },
+            "timeout": {
+              "description": "How long the pre-delete hook waits for classifier-manager to release the default Classifier before removing its finalizer. Keep it below the Helm uninstall timeout.",
+              "type": "string"
+            }
+          }
+        },
         "registerMgmtCluster": {
           "type": "object",
           "properties": {

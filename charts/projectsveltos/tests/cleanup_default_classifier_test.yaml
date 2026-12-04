@@ -1,0 +1,101 @@
+# $schema: https://raw.githubusercontent.com/helm-unittest/helm-unittest/refs/heads/main/schema/helm-testsuite.json
+suite: cleanup-default-classifier
+templates:
+  - templates/cleanup-default-classifier-job.yaml
+tests:
+  - it: is present by default
+    asserts:
+      - hasDocuments:
+          count: 4
+  - it: is absent when disabled
+    set:
+      registerMgmtClusterJob.cleanup.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: every document is a pre-delete hook removed once it succeeded
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-delete
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation,hook-succeeded
+  - it: creates the ServiceAccount and RBAC before the Job
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "-10"
+        documentSelector:
+          path: kind
+          value: ServiceAccount
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "-5"
+        documentSelector:
+          path: kind
+          value: ClusterRole
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "-5"
+        documentSelector:
+          path: kind
+          value: ClusterRoleBinding
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "0"
+        documentSelector:
+          path: kind
+          value: Job
+  - it: grants access to the default Classifier only
+    documentSelector:
+      path: kind
+      value: ClusterRole
+    asserts:
+      - equal:
+          path: rules
+          value:
+            - apiGroups:
+                - lib.projectsveltos.io
+              resources:
+                - classifiers
+              resourceNames:
+                - default-classifier
+              verbs:
+                - delete
+                - get
+                - patch
+  - it: runs register-mgmt-cluster in cleanup mode with the configured timeout
+    set:
+      registerMgmtClusterJob.cleanup.timeout: 3m
+    documentSelector:
+      path: kind
+      value: Job
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - --cleanup
+            - --cleanup-timeout=3m
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: '^docker\.io/projectsveltos/register-mgmt-cluster:'
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: cleanup-default-classifier
+  - it: follows the scheduling settings of register-mgmt-cluster
+    set:
+      registerMgmtClusterJob.registerMgmtCluster.tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+    documentSelector:
+      path: kind
+      value: Job
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
+              effect: NoSchedule
