@@ -34,8 +34,8 @@ accessManager:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/access-manager
-      tag: v1.18.0
-      digest: sha256:e7708eae33b50573ed77346f7bbb842b6bc91a66b441ffcccb5db1364042b792
+      tag: v1.19.0
+      digest: sha256:c01f30e8cebbacddc8e26a3ba55e56fe04a56ed14a53f22d57d8d120255d3d56
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:
@@ -66,8 +66,8 @@ addonController:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/addon-controller
-      tag: v1.18.0
-      digest: sha256:6336179831af9ad61523c3d4ec4225eb8b945b1477183ab6e43bf959a04266fe
+      tag: v1.19.1
+      digest: sha256:b9a43860a34054fd45359a7619017a5a0d40f96977efbd8b05d9cf124c498a1a
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:
@@ -83,14 +83,14 @@ addonController:
       - --report-mode=0
       - --shard-key=
       - --v=5
-      - --version=v1.18.0
+      - --version=v1.19.0
     extraArgs: {}
     argsAgentMgmtCluster:
       - --diagnostics-address=:8443
       - --report-mode=0
       - --shard-key=
       - --v=5
-      - --version=v1.18.0
+      - --version=v1.19.0
       - --agent-in-mgmt-cluster=true
     extraArgsAgentMgmtCluster: {}
     extraEnv: []
@@ -109,8 +109,8 @@ addonController:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/addon-controller
-      tag: v1.18.0
-      digest: sha256:6336179831af9ad61523c3d4ec4225eb8b945b1477183ab6e43bf959a04266fe
+      tag: v1.19.1
+      digest: sha256:b9a43860a34054fd45359a7619017a5a0d40f96977efbd8b05d9cf124c498a1a
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:
@@ -174,14 +174,14 @@ classifierManager:
       - --report-mode=0
       - --shard-key=
       - --v=5
-      - --version=v1.18.0
+      - --version=v1.19.0
     extraArgs: {}
     argsAgentMgmtCluster:
       - --diagnostics-address=:8443
       - --report-mode=0
       - --shard-key=
       - --v=5
-      - --version=v1.18.0
+      - --version=v1.19.0
       - --agent-in-mgmt-cluster=true
     extraArgsAgentMgmtCluster: {}
     extraEnv: []
@@ -200,8 +200,8 @@ classifierManager:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/classifier
-      tag: v1.18.1
-      digest: sha256:370de70e7661962a3228b2fd7387a38afd2498f1f770386171ae5d84b483c7b9
+      tag: v1.19.0
+      digest: sha256:a1b48a507a9e0a565257df7c256b769e1c026a5d7e62980ea6dcda2dae122344
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:
@@ -244,8 +244,8 @@ clusterInventory:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/clusterinventory-controller
-      tag: v1.18.0
-      digest: sha256:b17b2e6f2ae7cdb458881332def2ebf4930ce0e54e014f3281e071afb417d132
+      tag: v1.19.0
+      digest: sha256:9fc62940308f37c63551b90848cc85b0143b743b015b20fe7de1d26368346936
     imagePullPolicy: IfNotPresent
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
@@ -280,13 +280,13 @@ eventManager:
       - --diagnostics-address=:8443
       - --shard-key=
       - --v=5
-      - --version=v1.18.0
+      - --version=v1.19.0
     extraArgs: {}
     argsAgentMgmtCluster:
       - --diagnostics-address=:8443
       - --shard-key=
       - --v=5
-      - --version=v1.18.0
+      - --version=v1.19.0
       - --agent-in-mgmt-cluster=true
     extraArgsAgentMgmtCluster: {}
     extraEnv: []
@@ -305,8 +305,8 @@ eventManager:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/event-manager
-      tag: v1.18.0
-      digest: sha256:0b117330f21e090220217bf9b3b4502f55434739f332afaa86cb3c06bedac02a
+      tag: v1.19.0
+      digest: sha256:f7a6792ee28b4f326c25c2e7ef28fd4166059475e31f8d45d90cc7592d8e6ab1
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:
@@ -331,6 +331,9 @@ eventManager:
   tolerations: []
   serviceAccount:
     annotations: {}
+  rbac:
+    # -- Set to false to drop the impersonate verb on serviceaccounts from the event-manager ClusterRole. The event-manager impersonates a ServiceAccount only to read the resources referenced by an EventTrigger carrying the projectsveltos.io/serviceaccount-name and projectsveltos.io/serviceaccount-namespace labels (multi-tenancy). Keep it true if those labels are used.
+    impersonate: true
   type: ClusterIP
   serviceMonitor:
     additionalLabels: {}
@@ -344,13 +347,13 @@ hcManager:
       - --diagnostics-address=:8443
       - --shard-key=
       - --v=5
-      - --version=v1.18.0
+      - --version=v1.19.0
     extraArgs: {}
     argsAgentMgmtCluster:
       - --diagnostics-address=:8443
       - --shard-key=
       - --v=5
-      - --version=v1.18.0
+      - --version=v1.19.0
       - --agent-in-mgmt-cluster=true
     extraArgsAgentMgmtCluster: {}
     extraEnv: []
@@ -369,8 +372,8 @@ hcManager:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/healthcheck-manager
-      tag: v1.18.0
-      digest: sha256:6688eb6c86807bd2888548f935c6e69de100ab78ab6a1cb548e0657da8275c0d
+      tag: v1.19.0
+      digest: sha256:dfbf71e75995fd11794e63ad0e455c849d70aced1392062da69598b86f2f5c8e
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:
@@ -415,8 +418,8 @@ crdManagerJob:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/crd-manager
-      tag: v1.18.0
-      digest: sha256:b538157dbcf5671010a8f030ccc2655f667ea3438c932d71a140bf3fef4680b3
+      tag: v1.19.0
+      digest: sha256:2f84a73c9cb4c4d834f910f12791c46c4d3033614591b651430d2d7649ba8859
     imagePullPolicy: IfNotPresent
     nodeSelector: {}
     tolerations: []
@@ -452,8 +455,8 @@ registerMgmtClusterJob:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/register-mgmt-cluster
-      tag: v1.18.0
-      digest: sha256:2756df50d95d3625f80b8d974d502030482104ea263915997e21739baa11389e
+      tag: v1.19.0
+      digest: sha256:07824741e3fc0bb712bbaabc11e13fbd8cd0888935cac0905555419b20dab72f
     imagePullPolicy: IfNotPresent
     nodeSelector: {}
     tolerations: []
@@ -489,8 +492,8 @@ scManager:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/sveltoscluster-manager
-      tag: v1.18.0
-      digest: sha256:de3b0a7c1236f981ba7bd7f72238bf6e65514abddefcfcb279fbd3876735d183
+      tag: v1.19.0
+      digest: sha256:3fcb2af7dbd7af03bd77854dfae5a9f17111b3d272f306e0ebcd3682d6ae94cb
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:
@@ -557,8 +560,8 @@ shardController:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/shard-controller
-      tag: v1.18.0
-      digest: sha256:8170b8d8a80857caf62f49dba04089d9f2c1dd8e7bd41a06e3331a9283b5910d
+      tag: v1.19.0
+      digest: sha256:9f98835d9b4a9da15211a49ef214414f98fd52091792906a04403902d1b7b593
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:
@@ -606,8 +609,8 @@ techsupportController:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/techsupport
-      tag: v1.18.0
-      digest: sha256:c02357fd52fd33dff330e57dbbac4a6cc1e2325ef374af5660da50b8566c3dea
+      tag: v1.19.0
+      digest: sha256:f584caf794fec4fb67ba0fca38f94520253ff52dc8991950d3d8c0c3efdd596a
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:
@@ -653,8 +656,8 @@ mcpServer:
       registry: ""
       # -- Docker image repository
       repository: projectsveltos/mcp-server
-      tag: v1.18.0
-      digest: sha256:ac04c06874dc80a3dedadf7a5f12dc3b71ed1699e520a824b8b6f2f48d060cff
+      tag: v1.19.0
+      digest: sha256:675d1116fde6b87388177dd3b547692b44bb85bf2ee22ac3e4b6147552e0f60d
     # @schema skipProperties:true;additionalProperties:true
     # -- Resource requests and limits
     resources:

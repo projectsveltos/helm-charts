@@ -123,6 +123,7 @@ rules:
   - configurationgroups/status
   - debuggingconfigurations
   - healthchecks
+  - rolerequests
   - sveltosclusters/status
   verbs:
   - get

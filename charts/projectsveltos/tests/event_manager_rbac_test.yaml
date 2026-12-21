@@ -1,0 +1,69 @@
+# $schema: https://raw.githubusercontent.com/helm-unittest/helm-unittest/refs/heads/main/schema/helm-testsuite.json
+suite: event-manager ClusterRole impersonation
+templates:
+  - templates/event-manager-rbac.yaml
+tests:
+  - it: allows impersonating ServiceAccounts by default
+    documentSelector:
+      path: metadata.name
+      value: event-manager-role
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - serviceaccounts
+            verbs:
+              - impersonate
+  - it: drops the impersonate rule when rbac.impersonate is false
+    set:
+      eventManager.rbac.impersonate: false
+    documentSelector:
+      path: metadata.name
+      value: event-manager-role
+    asserts:
+      - notContains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - serviceaccounts
+            verbs:
+              - impersonate
+  - it: keeps the other rules when rbac.impersonate is false
+    set:
+      eventManager.rbac.impersonate: false
+    documentSelector:
+      path: metadata.name
+      value: event-manager-role
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - configmaps
+              - secrets
+            verbs:
+              - '*'
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - lib.projectsveltos.io
+            resources:
+              - clustersets
+              - clustersets/status
+              - configurationgroups/status
+              - debuggingconfigurations
+              - eventsources
+              - rolerequests
+              - sveltosclusters/status
+            verbs:
+              - get
+              - list
+              - watch

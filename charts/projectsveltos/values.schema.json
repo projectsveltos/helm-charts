@@ -765,6 +765,15 @@
             }
           }
         },
+        "rbac": {
+          "type": "object",
+          "properties": {
+            "impersonate": {
+              "description": "Set to false to drop the impersonate verb on serviceaccounts from the event-manager ClusterRole. The event-manager impersonates a ServiceAccount only to read the resources referenced by an EventTrigger carrying the projectsveltos.io/serviceaccount-name and projectsveltos.io/serviceaccount-namespace labels (multi-tenancy). Keep it true if those labels are used.",
+              "type": "boolean"
+            }
+          }
+        },
         "serviceAccount": {
           "type": "object",
           "properties": {
