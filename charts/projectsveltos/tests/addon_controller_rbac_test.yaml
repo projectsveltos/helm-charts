@@ -50,3 +50,37 @@ tests:
               - impersonate
               - list
               - watch
+  - it: allows patching ConfigMaps but not Secrets
+    documentSelector:
+      path: metadata.name
+      value: addon-controller-role
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - configmaps
+            verbs:
+              - create
+              - delete
+              - get
+              - list
+              - patch
+              - update
+              - watch
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - secrets
+            verbs:
+              - create
+              - delete
+              - get
+              - list
+              - update
+              - watch

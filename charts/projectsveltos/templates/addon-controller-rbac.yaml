@@ -9,12 +9,12 @@ rules:
   - ""
   resources:
   - configmaps
-  - secrets
   verbs:
   - create
   - delete
   - get
   - list
+  - patch
   - update
   - watch
 - apiGroups:
@@ -24,6 +24,17 @@ rules:
   verbs:
   - get
   - list
+- apiGroups:
+  - ""
+  resources:
+  - secrets
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - update
+  - watch
 - apiGroups:
   - '*'
   resources:
@@ -176,6 +187,7 @@ rules:
   - configurationgroups/status
   - debuggingconfigurations
   - eventtriggers
+  - rolerequests
   - sveltosclusters
   - sveltosclusters/status
   verbs:
