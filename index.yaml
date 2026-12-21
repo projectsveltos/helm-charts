@@ -2420,6 +2420,18 @@ entries:
     version: 0.48.1
   sveltos-dashboard:
   - apiVersion: v2
+    appVersion: 1.19.0
+    created: "2026-12-21T21:26:48.192270926Z"
+    description: A Helm chart for Sveltos dashboard
+    digest: 04eb3af7f8756831ecde694a835648bd7c977192fed649a92f2f03cd4334b9ce
+    icon: https://github.com/projectsveltos/sveltos/raw/main/docs/assets/logo.png
+    kubeVersion: '>=1.28.0-0'
+    name: sveltos-dashboard
+    type: application
+    urls:
+    - https://github.com/projectsveltos/helm-charts/releases/download/sveltos-dashboard-1.19.0/sveltos-dashboard-1.19.0.tgz
+    version: 1.19.0
+  - apiVersion: v2
     appVersion: 1.18.0
     created: "2026-11-25T20:42:06.673638394Z"
     description: A Helm chart for Sveltos dashboard
@@ -2967,4 +2979,4 @@ entries:
     urls:
     - https://github.com/projectsveltos/helm-charts/releases/download/sveltos-dashboard-0.47.0/sveltos-dashboard-0.47.0.tgz
     version: 0.47.0
-generated: "2026-12-21T21:23:11.417433207Z"
+generated: "2026-12-21T21:26:48.192602794Z"
