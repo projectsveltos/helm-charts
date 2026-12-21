@@ -2023,6 +2023,17 @@ entries:
     version: 0.4.0
   sveltos-crds:
   - apiVersion: v2
+    appVersion: 1.19.0
+    created: "2026-12-21T21:29:55.46867988Z"
+    description: A Helm chart for Projectsveltos CustomResourceDefinitions
+    digest: d8620da77fbf8fff567d22c892c8fbee2542babe5127a2fc1b61b4f22a11963d
+    icon: https://github.com/projectsveltos/sveltos/raw/main/docs/assets/logo.png
+    name: sveltos-crds
+    type: application
+    urls:
+    - https://github.com/projectsveltos/helm-charts/releases/download/sveltos-crds-1.19.0/sveltos-crds-1.19.0.tgz
+    version: 1.19.0
+  - apiVersion: v2
     appVersion: 1.18.0
     created: "2026-11-25T20:42:23.392447818Z"
     description: A Helm chart for Projectsveltos CustomResourceDefinitions
@@ -2979,4 +2990,4 @@ entries:
     urls:
     - https://github.com/projectsveltos/helm-charts/releases/download/sveltos-dashboard-0.47.0/sveltos-dashboard-0.47.0.tgz
     version: 0.47.0
-generated: "2026-12-21T21:26:48.192602794Z"
+generated: "2026-12-21T21:29:55.469195352Z"
