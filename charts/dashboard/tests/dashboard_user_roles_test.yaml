@@ -37,6 +37,21 @@ tests:
               - patch
               - update
               - watch
+  - it: lets the editor read clusterpromotions and clustersummaries
+    documentIndex: 0
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - config.projectsveltos.io
+            resources:
+              - clusterpromotions
+              - clustersummaries
+            verbs:
+              - get
+              - list
+              - watch
   - it: gives the viewer read-only access to profiles and clusterprofiles
     documentIndex: 1
     asserts:
@@ -47,6 +62,7 @@ tests:
               - config.projectsveltos.io
             resources:
               - clusterprofiles
+              - clusterpromotions
               - clustersummaries
               - profiles
             verbs:
