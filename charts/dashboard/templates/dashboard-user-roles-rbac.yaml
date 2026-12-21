@@ -16,6 +16,7 @@ rules:
 - apiGroups:
   - config.projectsveltos.io
   resources:
+  - clusterpromotions
   - clustersummaries
   verbs:
   - get
@@ -74,6 +75,7 @@ rules:
   - config.projectsveltos.io
   resources:
   - clusterprofiles
+  - clusterpromotions
   - clustersummaries
   - profiles
   verbs:

@@ -40,6 +40,8 @@ rules:
   - clusterconfigurations
   - clusterprofiles
   - clusterprofiles/status
+  - clusterpromotions
+  - clusterpromotions/status
   - clusterreports
   - clustersummaries
   - clustersummaries/status
