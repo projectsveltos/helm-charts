@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: projectsveltos
+spec:
+  description: Sveltos manages the management cluster once the chart is installed.
+  timeouts:
+    assert: 2m
+    cleanup: 2m
+    delete: 2m
+    error: 2m
+  bindings:
+    # The Integration Tests job installs the chart in the namespace named after it.
+    # Sveltos deploys sveltos-agent and drift-detection-manager to this namespace too.
+    - name: sveltos_namespace
+      value: projectsveltos
+  steps:
+    # The register-mgmt-cluster Job registers the management cluster as mgmt/mgmt.
+    - name: management-cluster-registered
+      try:
+        - assert:
+            resource:
+              apiVersion: lib.projectsveltos.io/v1beta1
+              kind: SveltosCluster
+              metadata:
+                name: mgmt
+                namespace: mgmt
+              status:
+                connectionStatus: Healthy
+                ready: true
+      catch:
+        - describe:
+            apiVersion: lib.projectsveltos.io/v1beta1
+            kind: SveltosCluster
+            namespace: mgmt
+        - podLogs:
+            namespace: ($sveltos_namespace)
+            selector: control-plane=sc-manager
+            tail: 100
+
+    # classifier-manager deploys sveltos-agent (image from its --registry and --version flags),
+    # and labels the cluster once the agent reports back for the default Classifier.
+    - name: sveltos-agent-reporting
+      try:
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: sveltos-agent-manager
+                namespace: ($sveltos_namespace)
+              status:
+                (conditions[?type == 'Available']):
+                  - status: "True"
+        - assert:
+            resource:
+              apiVersion: lib.projectsveltos.io/v1beta1
+              kind: SveltosCluster
+              metadata:
+                name: mgmt
+                namespace: mgmt
+                labels:
+                  sveltos-agent: present
+      catch:
+        - describe:
+            apiVersion: apps/v1
+            kind: Deployment
+            name: sveltos-agent-manager
+            namespace: ($sveltos_namespace)
+        - podLogs:
+            namespace: ($sveltos_namespace)
+            selector: control-plane=classifier
+            tail: 100
+        - podLogs:
+            namespace: ($sveltos_namespace)
+            selector: control-plane=sveltos-agent
+            tail: 100
+
+    # addon-controller deploys the Namespace and, for drift detection, drift-detection-manager
+    # (image from its --registry and --version flags).
+    - name: clusterprofile-deployed
+      # The next step deletes the ClusterProfile, and the ConfigMap goes with the test namespace.
+      skipDelete: true
+      try:
+        - apply:
+            resource:
+              apiVersion: v1
+              kind: ConfigMap
+              metadata:
+                name: smoke-namespace
+              data:
+                namespace.yaml: |
+                  apiVersion: v1
+                  kind: Namespace
+                  metadata:
+                    name: sveltos-smoke
+        - apply:
+            resource:
+              apiVersion: config.projectsveltos.io/v1beta1
+              kind: ClusterProfile
+              metadata:
+                name: smoke
+              spec:
+                syncMode: ContinuousWithDriftDetection
+                clusterRefs:
+                  - apiVersion: lib.projectsveltos.io/v1beta1
+                    kind: SveltosCluster
+                    name: mgmt
+                    namespace: mgmt
+                policyRefs:
+                  - kind: ConfigMap
+                    name: smoke-namespace
+                    namespace: ($namespace)
+        - assert:
+            resource:
+              apiVersion: config.projectsveltos.io/v1beta1
+              kind: ClusterSummary
+              metadata:
+                namespace: mgmt
+                labels:
+                  projectsveltos.io/cluster-profile-name: smoke
+              status:
+                (featureSummaries[?featureID == 'Resources']):
+                  - status: Provisioned
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: sveltos-smoke
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: drift-detection-manager
+                namespace: ($sveltos_namespace)
+              status:
+                (conditions[?type == 'Available']):
+                  - status: "True"
+      catch:
+        - describe:
+            apiVersion: config.projectsveltos.io/v1beta1
+            kind: ClusterSummary
+            namespace: mgmt
+        - podLogs:
+            namespace: ($sveltos_namespace)
+            selector: control-plane=addon-controller
+            tail: 100
+        - podLogs:
+            namespace: ($sveltos_namespace)
+            selector: control-plane=drift-detection-manager
+            tail: 100
+
+    - name: clusterprofile-deleted
+      try:
+        - delete:
+            ref:
+              apiVersion: config.projectsveltos.io/v1beta1
+              kind: ClusterProfile
+              name: smoke
+        - error:
+            resource:
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: sveltos-smoke
+      catch:
+        - podLogs:
+            namespace: ($sveltos_namespace)
+            selector: control-plane=addon-controller
+            tail: 100

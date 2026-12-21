@@ -312,6 +312,23 @@ jobs:
         run: |
           helm test "$chart" --namespace "$chart" --logs
 
+      # Chainsaw tests in charts/<chart>/ci/chainsaw run against the release upgraded above.
+      - name: Install Chainsaw
+        if: hashFiles(format('charts/{0}/ci/chainsaw/**', steps.setup.outputs.chart)) != ''
+        uses: kyverno/action-install-chainsaw@1223ef75bedeb59c4e7b5455463d4316e76dff01 # v0.2.15
+        with:
+          # renovate: github=kyverno/chainsaw
+          release: v0.2.15
+
+      - name: Run Chainsaw tests
+        if: hashFiles(format('charts/{0}/ci/chainsaw/**', steps.setup.outputs.chart)) != ''
+        timeout-minutes: 6
+        env:
+          chart: "${{ steps.setup.outputs.chart }}"
+        # language=bash
+        run: |
+          chainsaw test --test-dir "charts/$chart/ci/chainsaw"
+
 
   fail:
     if: "${{ cancelled() || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'failure') }}"
