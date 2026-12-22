@@ -1,0 +1,138 @@
+{{- /*
+register-mgmt-cluster creates the default Classifier after install. Helm does not own it, so an uninstall
+does not delete it. Once classifier-manager is uninstalled nothing removes the Classifier's finalizer, and
+deleting the Classifier CRD hangs on it forever.
+
+This Job runs before an uninstall deletes anything, while classifier-manager still runs: it deletes the
+default Classifier and waits for classifier-manager to release it. If that takes longer than
+registerMgmtClusterJob.cleanup.timeout, it removes the finalizer itself so that the uninstall completes.
+
+The ServiceAccount (weight -10) and the RBAC resources (weight -5) are created before the Job (weight 0).
+They are hooks of the same phase, so they exist only while the Job runs and are removed when it succeeded.
+*/ -}}
+{{- if .Values.registerMgmtClusterJob.cleanup.enabled }}
+{{- $hook := "pre-delete" -}}
+{{- $deletePolicy := "before-hook-creation,hook-succeeded" -}}
+{{- $component := .Values.registerMgmtClusterJob.registerMgmtCluster -}}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cleanup-default-classifier
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+  {{- include "projectsveltos.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: {{ $hook }}
+    helm.sh/hook-delete-policy: {{ $deletePolicy }}
+    helm.sh/hook-weight: "-10"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cleanup-default-classifier
+  labels:
+  {{- include "projectsveltos.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: {{ $hook }}
+    helm.sh/hook-delete-policy: {{ $deletePolicy }}
+    helm.sh/hook-weight: "-5"
+rules:
+- apiGroups:
+  - lib.projectsveltos.io
+  resources:
+  - classifiers
+  resourceNames:
+  - default-classifier
+  verbs:
+  - delete
+  - get
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cleanup-default-classifier
+  labels:
+  {{- include "projectsveltos.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: {{ $hook }}
+    helm.sh/hook-delete-policy: {{ $deletePolicy }}
+    helm.sh/hook-weight: "-5"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cleanup-default-classifier
+subjects:
+- kind: ServiceAccount
+  name: cleanup-default-classifier
+  namespace: {{ .Release.Namespace | quote }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cleanup-default-classifier-job
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+  {{- include "projectsveltos.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: {{ $hook }}
+    helm.sh/hook-delete-policy: {{ $deletePolicy }}
+    helm.sh/hook-weight: "0"
+spec:
+  backoffLimit: {{ .Values.registerMgmtClusterJob.backoffLimit }}
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+      - args:
+        - --cleanup
+        - --cleanup-timeout={{ .Values.registerMgmtClusterJob.cleanup.timeout }}
+        env:
+        - name: GOMEMLIMIT
+          valueFrom:
+            resourceFieldRef:
+              divisor: "0"
+              resource: limits.memory
+        - name: GOMAXPROCS
+          valueFrom:
+            resourceFieldRef:
+              divisor: "0"
+              resource: limits.cpu
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        {{- with $component.extraEnv }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        image: "{{ include "projectsveltos.image" (dict "ctx" . "component" $component) }}"
+        imagePullPolicy: {{ $component.imagePullPolicy }}
+        name: cleanup-default-classifier
+        resources: {{- toYaml $component.resources | nindent 10 }}
+        securityContext: {{- toYaml $component.containerSecurityContext | nindent 10 }}
+        {{- with $component.extraVolumes }}
+        volumeMounts:
+{{ include "projectsveltos.extraVolumeMounts" . | nindent 8 }}
+        {{- end }}
+      {{- with $component.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with include "projectsveltos.nodeSelector" (dict "ctx" . "component" $component) }}
+      nodeSelector:
+        {{- . | nindent 8 }}
+      {{- end }}
+      {{- with $component.extraVolumes }}
+      volumes:
+    {{ include "projectsveltos.extraVolumes" . | nindent 6 }}
+      {{- end }}
+      restartPolicy: OnFailure
+      serviceAccountName: cleanup-default-classifier
+{{- end }}
