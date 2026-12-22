@@ -3,6 +3,29 @@ entries:
   projectsveltos:
   - apiVersion: v2
     appVersion: v1.19.0
+    created: "2026-12-22T17:09:16.56570636Z"
+    description: Projectsveltos helm chart for Kubernetes
+    digest: 7e3fe870f0a10a0c4905dd0379e0eb3c7f6988a365cfaee4b131f5ef1568d90f
+    home: https://projectsveltos.github.io/helm-charts/
+    icon: https://github.com/projectsveltos/sveltos/raw/main/docs/assets/logo.png
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - email: gianluca@projectsveltos.io
+      name: Gianluca Mardente
+      url: https://github.com/gianlucam76
+    - email: github@jkroepke.de
+      name: Jan-Otto Kröpke
+      url: https://github.com/jkroepke
+    name: projectsveltos
+    sources:
+    - https://github.com/projectsveltos/
+    - https://github.com/projectsveltos/helm-charts
+    type: application
+    urls:
+    - https://github.com/projectsveltos/helm-charts/releases/download/projectsveltos-1.19.1/projectsveltos-1.19.1.tgz
+    version: 1.19.1
+  - apiVersion: v2
+    appVersion: v1.19.0
     created: "2026-12-21T21:23:11.417194526Z"
     description: Projectsveltos helm chart for Kubernetes
     digest: b9abdacca59d8d05beb7dc30c7a3a9d7f46ff3259a28a1874d770f422f4e5add
@@ -2990,4 +3013,4 @@ entries:
     urls:
     - https://github.com/projectsveltos/helm-charts/releases/download/sveltos-dashboard-0.47.0/sveltos-dashboard-0.47.0.tgz
     version: 0.47.0
-generated: "2026-12-21T21:29:55.469195352Z"
+generated: "2026-12-22T17:09:16.566002273Z"
